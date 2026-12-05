@@ -1,18 +1,83 @@
 # Seller Net Sheet Skill
 
-A Codex skill for creating seller-facing real-estate net proceeds estimates as Excel workbooks, printable webpages, and PDFs.
+一个用于制作卖方净收益预估表的 Codex Skill，适合房地产经纪人快速向屋主说明：房屋出售以后，扣除佣金、过户费用、贷款及其他支出，预计可以拿到多少钱。
 
-## Install
+The skill creates seller-facing real-estate net proceeds estimates as editable Excel workbooks, printable webpages, and PDFs.
 
-Copy the `seller-net-sheet` folder into your Codex skills directory:
+## 主要功能
 
-- Windows: `C:\Users\<username>\.codex\skills\seller-net-sheet`
-- macOS/Linux: `~/.codex/skills/seller-net-sheet`
+- 根据地址识别 California County 和 City。
+- 查询房屋类型、面积及公开市场资料，提供可修改的建议售价。
+- 根据当地交易惯例判断 Escrow、Owner's Title Policy 和 Transfer Tax 的付款方。
+- 按具体 Title Company、policy 类型和售价档位查询 title 与 escrow 费用。
+- 区分基础 County Documentary Transfer Tax 与额外 City Transfer Tax；没有城市税时不显示该项目。
+- 计算 listing commission、seller-paid buyer-broker compensation、检查、NHD、清洁、staging、home warranty 等费用。
+- 根据房屋类型和面积保守估算 home warranty 与 cleaning。
+- 将 Listing Agent 支付的项目单独显示，但不从卖方净收益中扣除。
+- 加入 mortgage、HELOC 或其他 lien payoff 后计算预计实际到手金额。
+- 在资料完整时估算 gain/loss，并与 cash proceeds 分开显示。
+- 自动生成 Excel、网页和 PDF；修改售价或费用后同步重新计算三种格式。
 
-Start a new Codex task, then ask:
+## 输出内容
+
+每份 Seller Net Sheet 会清楚区分：
+
+1. Estimated sale price
+2. Total estimated selling and closing costs
+3. Net before debt payoff
+4. Estimated cash to seller
+5. Estimated gain or loss（仅在成本基础资料完整时）
+
+不适用或完全由买方支付的项目会被隐藏，不会用 `$0` 填充页面。未知但会影响最终结果的贷款或费用会显示为 `To confirm`。
+
+## 安装方法
+
+下载或 clone 本仓库，然后把完整的 `seller-net-sheet` 文件夹复制到 Codex skills 目录：
+
+- Windows：`C:\Users\<username>\.codex\skills\seller-net-sheet`
+- macOS/Linux：`~/.codex/skills/seller-net-sheet`
+
+重新启动 Codex，或开启一个新任务。
+
+## 使用示例
+
+只提供房屋地址：
+
+```text
+使用 $seller-net-sheet，帮我计算：
+896 Meditation Pl, Milpitas, CA 95035
+```
+
+指定售价：
+
+```text
+使用 $seller-net-sheet，按照 $1,200,000 的售价计算卖方净收益。
+```
+
+修改已有估算：
+
+```text
+把售价改成 $1,250,000，buyer-broker compensation 改成 2%，然后同步更新 Excel、网页和 PDF。
+```
+
+也可以直接用英文：
 
 ```text
 Use $seller-net-sheet to estimate seller net proceeds for <property address>.
 ```
 
-The skill contains workflow instructions only. It does not include customer data, prior property reports, or generated seller statements.
+## 计算原则
+
+- Excel 是计算来源；网页和 PDF 从同一组数据生成。
+- Title 和 escrow 优先采用实际 quote；没有 quote 时使用当前 title-company rate book 或 calculator。
+- California closing-cost allocation 属于当地惯例并可由合同协商，purchase contract 优先。
+- Listing Agent 支付的费用只作展示，不计入 seller deductions。
+- Mortgage payoff 影响现金到手金额，但不影响房屋 gain/loss 的计算。
+
+## 免责声明
+
+本工具生成的是前期规划估算，不是最终 settlement statement、escrow demand、loan payoff、税务计算或法律意见。实际费用、credits、prorations、贷款余额和税务结果可能不同，最终数字应由 escrow/title、lender 以及 seller 的税务或法律顾问确认。
+
+## Privacy
+
+This repository contains workflow instructions only. It does not include customer information, prior property reports, generated seller statements, credentials, or API keys.
