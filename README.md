@@ -7,7 +7,8 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 ## 主要功能
 
 - 根据地址识别 California County 和 City。
-- 查询房屋类型、面积及公开市场资料，提供可修改的建议售价。
+- 只需房屋地址：自动查询 Redfin 房屋资料、Redfin Estimate、近期成交与挂牌竞争，并用其他公开来源交叉核对，给出 Low / Likely / High 售价区间。
+- 自动把 Likely sale price 带入净收益表；无需用户自行填写面积或每平方英尺价格，且售价仍可随时修改。
 - 根据当地交易惯例判断 Escrow、Owner's Title Policy 和 Transfer Tax 的付款方。
 - 按具体 Title Company、policy 类型和售价档位查询 title 与 escrow 费用。
 - 区分基础 County Documentary Transfer Tax 与额外 City Transfer Tax；没有城市税时不显示该项目。
@@ -50,6 +51,8 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 使用 $seller-net-sheet，帮我计算：
 123 Example Ave, Sample City, CA 90000
 ```
+
+Skill 会先查询 Redfin 和其他可用公开资料，选择经过 comparables 支持的 Likely sale price，再生成已经填好售价的 Seller Net Sheet。Redfin Estimate 只作为参考，不会单独决定售价。
 
 指定售价：
 
