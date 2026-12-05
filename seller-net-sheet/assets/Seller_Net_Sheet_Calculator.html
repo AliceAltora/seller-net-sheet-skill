@@ -26,7 +26,7 @@
         <div class="field"><label for="salePrice">Estimated sale price</label><input id="salePrice" type="number" min="0" step="1000" value="2000000"></div>
       </div>
     </header>
-    <div class="context-warning" id="contextWarning" hidden><div><strong>Property-based fees need review</strong><span>The address or sale price changed. Review escrow, title policy, transfer-tax, and local payer assumptions, then calculate with the current fees.</span></div><button id="reviewFeesBtn">Calculate with current fees</button></div>
+    <div class="context-warning" id="contextWarning" hidden><div><strong>Property-based fees need review</strong><span>The address or sale price changed. Select Calculate to refresh supported Bay Area title and escrow estimates from the published rate schedule.</span></div><button id="reviewFeesBtn">Calculate estimate</button></div>
     <section class="cards">
       <div class="card"><div class="label">Estimated sale price</div><div class="value" id="salePriceCard">$2,000,000</div></div>
       <div class="card"><div class="label">Seller costs</div><div class="value" id="costCard">$0</div></div>
@@ -36,6 +36,7 @@
       <div class="section-head"><h2 class="section-title">Estimated fees and selling costs</h2><button class="edit-only" id="addFeeBtn">+ Add fee</button></div>
       <table class="fee-table"><thead><tr><th>Item</th><th style="width:145px">Paid by</th><th style="width:105px">Calculation</th><th class="num" style="width:135px">Value</th><th class="num" style="width:145px">Amount</th><th style="width:50px"></th></tr></thead><tbody id="feeBody"></tbody></table>
       <div id="emptyFees" class="empty" hidden>No fees yet. Select “Add fee” to create one.</div>
+      <p class="hint" id="rateSource">Bay Area title and escrow estimates use First American Region 3 published rates: title effective March 1, 2026; escrow effective April 30, 2026.</p>
       <div class="totals">
         <div class="total-line"><span>Total seller-paid costs</span><span id="sellerCosts">$0</span></div>
         <div class="total-line"><span>Net before debt payoff</span><span id="beforeDebt">$0</span></div>
@@ -80,6 +81,12 @@ function load(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if
 function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('saveState').textContent='Saved on this device';setTimeout(()=>$('saveState').textContent='Changes save automatically on this device',1200)}
 function n(v){const x=Number(v);return Number.isFinite(x)?Math.max(0,x):0}
 function amount(f){return f.mode==='percent'?n(state.salePrice)*n(f.value)/100:n(f.value)}
+function steppedRate(price){const p=n(price),tiers=[[100000,682,0],[300000,682,26],[500000,1202,19.25],[1000000,1587,17.75],[1500000,2475,13.5],[2000000,3150,12.25],[3000000,3763,7],[Infinity,4462,5.25]];if(p<=100000)return 682;let floor=100000;for(const [limit,base,per10k] of tiers.slice(1)){if(p<=limit)return Math.ceil(base+Math.ceil((p-floor)/10000)*per10k);floor=limit}return 0}
+function eagleOwnersPolicy(price){return Math.ceil(steppedRate(price)*11/10-1e-9)}
+function bayAreaEscrow(price){const p=n(price),tiers=[[250000,1100],[350000,1200],[450000,1350],[550000,1460],[650000,1575],[750000,1680],[850000,1800],[950000,1910],[1050000,2000],[1150000,2050],[1250000,2100],[1350000,2150],[1450000,2210],[2000000,2390],[Infinity,2500]];return tiers.find(([limit])=>p<=limit)[1]}
+function isBayAreaAddress(address){const a=String(address||'').toLowerCase(),cities=['alameda','albany','berkeley','dublin','emeryville','fremont','hayward','livermore','newark','oakland','piedmont','pleasanton','san leandro','union city','antioch','brentwood','clayton','concord','danville','el cerrito','hercules','lafayette','martinez','moraga','oakley','orinda','pinole','pittsburg','pleasant hill','richmond','san pablo','san ramon','walnut creek','belvedere','corte madera','fairfax','larkspur','mill valley','novato','ross','san anselmo','san rafael','sausalito','tiburon','san francisco','atherton','belmont','brisbane','burlingame','colma','daly city','east palo alto','foster city','half moon bay','hillsborough','menlo park','millbrae','pacifica','portola valley','redwood city','san bruno','san carlos','san mateo','south san francisco','woodside','campbell','cupertino','gilroy','los altos','los altos hills','los gatos','milpitas','monte sereno','morgan hill','mountain view','palo alto','san jose','santa clara','saratoga'];return cities.some(city=>a.includes(city))}
+function setFeeValue(name,value){const fee=state.fees.find(f=>f.name===name);if(fee){fee.mode='fixed';fee.value=value;fee.propertyBased=true}}
+function applyPublishedEstimate(){if(!isBayAreaAddress($('address').value))return false;const price=n($('salePrice').value);setFeeValue('Escrow / settlement fee',bayAreaEscrow(price));setFeeValue("Owner's title insurance policy",eagleOwnersPolicy(price));state.feeProfile={address:$('address').value,salePrice:price,county:'Bay Area - Region 3',titleCompany:'First American',policy:'EAGLE Owner’s Policy estimate',source:'First American CA Residential Rates - Region 3',titleEffective:'2026-03-01',escrowEffective:'2026-04-30',reviewedOn:new Date().toISOString().slice(0,10)};return true}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderFees(){const body=$('feeBody'),agentBody=$('agentFeeBody');body.innerHTML='';agentBody.innerHTML='';state.fees.forEach((f,i)=>{const tr=document.createElement('tr');if(f.payer==='agent')tr.className='agent-row';tr.innerHTML=`
  <td data-label="Item"><input aria-label="Fee item" data-i="${i}" data-k="name" value="${esc(f.name)}"></td>
@@ -97,7 +104,7 @@ bindFeeTable('feeBody');bindFeeTable('agentFeeBody');
 ['address','salePrice','mortgage','otherLiens'].forEach(id=>$(id).addEventListener('change',calculate));
 $('addFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other fee',payer:'seller',mode:'fixed',value:0});calculate();const rows=$('feeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
 $('addAgentFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other agent-covered item',payer:'agent',mode:'fixed',value:0});calculate();const rows=$('agentFeeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
-function calculateWithCurrentFees(){state.feeProfile={...(state.feeProfile||{}),address:$('address').value,salePrice:n($('salePrice').value),source:'Fees manually reviewed in calculator',reviewedOn:new Date().toISOString().slice(0,10)};calculate()}
+function calculateWithCurrentFees(){if(!applyPublishedEstimate())state.feeProfile={...(state.feeProfile||{}),address:$('address').value,salePrice:n($('salePrice').value),source:'Fees manually reviewed - published automatic estimate unavailable for this location',reviewedOn:new Date().toISOString().slice(0,10)};calculate()}
 $('reviewFeesBtn').addEventListener('click',calculateWithCurrentFees);
 $('calculateBtn').addEventListener('click',calculateWithCurrentFees);
 $('resetBtn').addEventListener('click',()=>{if(confirm('Reset all fields to the example values?')){state=structuredClone(defaults);hydrate()}});

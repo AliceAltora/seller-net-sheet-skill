@@ -65,6 +65,8 @@ Do not estimate title insurance or escrow from a universal percentage when the t
 
 For the current First American California residential schedule, a `$1,200,000` EAGLE Owner's Policy is `$3,020`, and a residential sale amount above `$1,150,000` through `$1,250,000` uses an escrow fee of `$2,100`. Treat these as product- and schedule-specific examples, not permanent statewide defaults. Recheck the effective rate book or calculator for the transaction date. If the company/product is unknown, label a generic amount as preliminary and replace it as soon as a quote is available.
 
+For First American California Region 3 (Alameda, Contra Costa, Marin, San Francisco, San Mateo, and Santa Clara Counties), the published 2026 residential resale guide may be used for an automatic estimate without an IgniteRE account. Calculate the Standard Owner's Basic Rate from the official tiered schedule, rounding each `$10,000 or portion` step upward and then rounding the result upward to the next dollar. Estimate the EAGLE Owner's Policy at `110%` of that rounded Standard Basic Rate, again rounding upward. Use the published residential sale escrow brackets rather than a percentage; the Region 3 basic escrow fee is `$2,500` above `$2,000,000`. Label these amounts `Estimate`, preserve the effective dates, and let an actual quote override them.
+
 ### Debt and liens
 
 - First mortgage payoff
