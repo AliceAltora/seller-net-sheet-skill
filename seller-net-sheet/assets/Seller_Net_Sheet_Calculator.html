@@ -16,7 +16,7 @@
 <main class="app">
   <div class="toolbar">
     <div><h1>Seller Net Sheet Calculator</h1><span class="save-state" id="saveState">Changes save automatically on this device</span></div>
-    <div class="actions"><button id="resetBtn">Reset example</button><button id="calculateBtn" class="primary">Calculate</button><button id="printBtn">Print / Save PDF</button></div>
+    <div class="actions"><button id="resetBtn">Reset example</button><button id="calculateBtn" class="primary">Calculate</button><button id="printBtn">Download Current PDF</button></div>
   </div>
   <article class="sheet">
     <header class="top">
@@ -127,6 +127,32 @@ function renderFees(){const body=$('feeBody'),agentBody=$('agentFeeBody');body.i
 function sameAddress(a,b){return String(a||'').toLowerCase().replace(/[^a-z0-9]/g,'')===String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function contextIsCurrent(){return state.feeProfile&&sameAddress(state.address,state.feeProfile.address)&&Number(state.salePrice)===Number(state.feeProfile.salePrice)}
 function calculate(){state.salePrice=n($('salePrice').value);state.mortgage=n($('mortgage').value);state.otherLiens=n($('otherLiens').value);state.address=$('address').value;syncHoaFeeForKnownAddress(state);const costs=state.fees.reduce((sum,f)=>sum+sellerAmount(f),0),before=state.salePrice-costs,cash=before-state.mortgage-state.otherLiens,current=contextIsCurrent();$('contextWarning').hidden=current;$('salePriceCard').textContent=money.format(state.salePrice);$('costCard').textContent=current?money.format(costs):'To confirm';$('cashCard').textContent=current?money.format(cash):'To confirm';$('sellerCosts').textContent=current?money.format(costs):'To confirm';$('beforeDebt').textContent=current?money.format(before):'To confirm';$('cashTotal').textContent=current?money.format(cash):'To confirm';renderFees();save()}
+
+function pdfAscii(value){return String(value??'').normalize('NFKD').replace(/[^\x20-\x7E]/g,'').replace(/([\\()])/g,'\\$1')}
+function pdfMoney(value){return '$'+Math.round(n(value)).toLocaleString('en-US')}
+function pdfText(x,y,size,value){return 'BT /F1 '+size+' Tf '+x+' '+y+' Td ('+pdfAscii(value)+') Tj ET\n'}
+function pdfLine(x1,y1,x2,y2,width=.5){return width+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\n'}
+function pdfFill(x,y,w,h,r=.92,g=.95,b=.97){return r+' '+g+' '+b+' rg '+x+' '+y+' '+w+' '+h+' re f\n0 0 0 rg\n'}
+function buildCurrentPdf(){
+ const sellerFees=state.fees.filter(f=>f.payer!=='agent'&&sellerAmount(f)>0),agentFees=state.fees.filter(f=>f.payer==='agent'),costs=sellerFees.reduce((sum,f)=>sum+sellerAmount(f),0),before=state.salePrice-costs,cash=before-state.mortgage-state.otherLiens;
+ const rows=[...sellerFees.map(f=>[f.name,f.payer==='split'?'Buyer / Seller 50%':'Seller',pdfMoney(sellerAmount(f))])];
+ if(state.mortgage>0)rows.push(['Mortgage payoff','Seller',pdfMoney(state.mortgage)]);
+ if(state.otherLiens>0)rows.push(['HELOC / other liens','Seller',pdfMoney(state.otherLiens)]);
+ const chunks=[];for(let i=0;i<rows.length;i+=18)chunks.push(rows.slice(i,i+18));if(!chunks.length)chunks.push([]);
+ const pageStreams=chunks.map((chunk,pageIndex)=>{
+  let s='0.09 0.21 0.31 rg\n';
+  if(pageIndex===0){s+=pdfText(48,748,9,'SELLER ESTIMATE')+pdfText(48,718,22,'Seller Net Proceeds Estimate')+pdfText(48,696,10,state.address);s+=pdfFill(48,624,160,54)+pdfFill(226,624,160,54)+pdfFill(404,624,160,54);s+=pdfText(58,659,7,'ESTIMATED SALE PRICE')+pdfText(58,638,15,pdfMoney(state.salePrice))+pdfText(236,659,7,'SELLER COSTS')+pdfText(236,638,15,pdfMoney(costs))+pdfText(414,659,7,'ESTIMATED CASH TO SELLER')+pdfText(414,638,15,pdfMoney(cash));}
+  else{s+=pdfText(48,744,16,'Seller Net Proceeds Estimate - continued')+pdfText(48,725,9,state.address)}
+  const tableTop=pageIndex===0?588:700;s+=pdfText(48,tableTop+18,12,'Estimated fees and selling costs');s+='0.09 0.21 0.31 rg\n'+pdfFill(48,tableTop-8,516,24,.09,.21,.31)+'1 1 1 rg\n'+pdfText(56,tableTop,8,'ITEM')+pdfText(394,tableTop,8,'PAID BY')+pdfText(516,tableTop,8,'AMOUNT')+'0 0 0 rg\n';let y=tableTop-28;
+  for(const [item,payer,amount] of chunk){s+=pdfText(56,y,8,item.slice(0,58))+pdfText(394,y,8,payer)+pdfText(516,y,8,amount)+pdfLine(48,y-7,564,y-7,.25);y-=22}
+  if(pageIndex===chunks.length-1){s+=pdfFill(48,y-8,516,26)+pdfText(56,y,9,'Total seller-paid costs')+pdfText(510,y,9,pdfMoney(costs));y-=38;if(agentFees.length){s+=pdfFill(48,y-8,516,26,.97,.94,.82)+pdfText(56,y,8,'Included service - paid by listing agent')+pdfText(330,y,8,agentFees.map(f=>f.name).join(', ').slice(0,34))+pdfText(516,y,8,pdfMoney(agentFees.reduce((sum,f)=>sum+amount(f),0)));y-=38}s+=pdfText(48,Math.max(38,y),7,'Planning estimate only. Actual charges, credits, prorations, loan payoffs, and taxes may differ. Confirm final figures with escrow/title and the lender.');}
+  return s;
+ });
+ const objects=[];objects[1]='<< /Type /Catalog /Pages 2 0 R >>';objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';const kids=[];pageStreams.forEach((stream,i)=>{const pageObj=4+i*2,contentObj=pageObj+1;kids.push(pageObj+' 0 R');objects[pageObj]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentObj+' 0 R >>';objects[contentObj]='<< /Length '+new TextEncoder().encode(stream).length+' >>\nstream\n'+stream+'endstream'});objects[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pageStreams.length+' >>';
+ let pdf='%PDF-1.4\n';const offsets=[0];for(let i=1;i<objects.length;i++){if(!objects[i])continue;offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}const xref=new TextEncoder().encode(pdf).length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';for(let i=1;i<objects.length;i++)pdf+=(offsets[i]||0).toString().padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';return new Blob([pdf],{type:'application/pdf'})
+}
+function downloadCurrentPdf(){calculateWithCurrentFees();const blob=buildCurrentPdf(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.address||'Seller Net Sheet').replace(/[^a-z0-9]+/gi,'_')+'_Current.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+
 function hydrate(){ $('address').value=state.address;$('salePrice').value=state.salePrice;$('mortgage').value=state.mortgage;$('otherLiens').value=state.otherLiens;calculate() }
 function bindFeeTable(id){$(id).addEventListener('change',e=>{const el=e.target,i=Number(el.dataset.i),k=el.dataset.k;if(!Number.isInteger(i)||!k)return;state.fees[i][k]=k==='value'?n(el.value):el.value;calculate()});$(id).addEventListener('click',e=>{const i=e.target.dataset.remove;if(i===undefined)return;state.fees.splice(Number(i),1);calculate()})}
 bindFeeTable('feeBody');bindFeeTable('agentFeeBody');
@@ -137,7 +163,7 @@ function calculateWithCurrentFees(){if(!applyPublishedEstimate())state.feeProfil
 $('reviewFeesBtn').addEventListener('click',calculateWithCurrentFees);
 $('calculateBtn').addEventListener('click',calculateWithCurrentFees);
 $('resetBtn').addEventListener('click',()=>{if(confirm('Reset all fields to the example values?')){state=structuredClone(defaults);hydrate()}});
-$('printBtn').addEventListener('click',()=>window.print());
+$('printBtn').addEventListener('click',downloadCurrentPdf);
 hydrate();
 </script>
 </body>
