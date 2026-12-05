@@ -39,6 +39,10 @@ When no vendor quote is available, estimate home warranty and cleaning from the 
 
 Use roughly 1,800 square feet as a practical small/large dividing point when only living area is known, while allowing property condition and local pricing to override it. If property type or size is uncertain, use the higher tier so the seller estimate is conservative. Replace these defaults with actual quotes or contract amounts when available.
 
+### HOA properties
+
+When public property data, the listing, or the seller confirms an HOA, add an editable seller-cost row named `HOA documents ordering fee`. This is the fee for ordering the HOA disclosure or resale-document package, not a transfer fee. Use the actual HOA order quote when available; otherwise use a conservative `$500` planning estimate and label it `Estimate`. Keep recurring HOA dues and any separate transfer or move fee distinct: do not deduct a full monthly assessment as a selling cost unless it is actually unpaid or charged at closing. Add only the supplied or escrow-calculated HOA proration, special assessment, delinquency, certification, transfer, or move fee. If the property is confirmed not to have an HOA, omit all HOA rows.
+
 ## California locality-cost workflow
 
 Apply this workflow whenever a California seller estimate includes escrow, title, or transfer-tax costs:

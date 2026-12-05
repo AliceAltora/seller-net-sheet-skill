@@ -15,6 +15,7 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 - 计算 listing commission、seller-paid buyer-broker compensation、检查、NHD、清洁、staging、home warranty 等费用。
 - 未提供佣金时，默认按 Listing Agent 2.5% 和 Buyer Agent 2.5% 估算；两项都可以调整，合同或用户输入优先。
 - 根据房屋类型和面积保守估算 home warranty 与 cleaning。
+- 有 HOA 的房产自动加入可修改的 HOA documents ordering fee 估算；月费、transfer fee 和 move fee 只在实际发生时另行计算。
 - 将 Listing Agent 支付的项目单独显示，但不从卖方净收益中扣除。
 - 加入 mortgage、HELOC 或其他 lien payoff 后计算预计实际到手金额。
 - 可生成交互式网页计算器：直接修改售价和费用、增加或删除项目、切换固定金额/百分比与付款方，并实时更新净收益。
