@@ -38,7 +38,11 @@
         <div class="total-line"><span>Total seller-paid costs</span><span id="sellerCosts">$0</span></div>
         <div class="total-line"><span>Net before debt payoff</span><span id="beforeDebt">$0</span></div>
       </div>
-      <p class="hint">Listing Agent-paid items remain visible for the seller but are not deducted from seller proceeds.</p>
+    </section>
+    <section>
+      <div class="section-head"><div><h2 class="section-title">Covered by Listing Agent</h2><p class="hint">Shown separately for transparency. These items are not charged to the seller.</p></div><button class="edit-only" id="addAgentFeeBtn">+ Add agent-covered item</button></div>
+      <table class="fee-table"><thead><tr><th>Item</th><th style="width:145px">Paid by</th><th style="width:105px">Calculation</th><th class="num" style="width:135px">Value</th><th class="num" style="width:145px">Amount</th><th style="width:50px"></th></tr></thead><tbody id="agentFeeBody"></tbody></table>
+      <div id="emptyAgentFees" class="empty" hidden>No Listing Agent-covered items.</div>
     </section>
     <section>
       <div class="section-head"><h2 class="section-title">Debt payoff</h2></div>
@@ -75,19 +79,20 @@ function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('saveS
 function n(v){const x=Number(v);return Number.isFinite(x)?Math.max(0,x):0}
 function amount(f){return f.mode==='percent'?n(state.salePrice)*n(f.value)/100:n(f.value)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function renderFees(){const body=$('feeBody');body.innerHTML='';state.fees.forEach((f,i)=>{const tr=document.createElement('tr');if(f.payer==='agent')tr.className='agent-row';tr.innerHTML=`
+function renderFees(){const body=$('feeBody'),agentBody=$('agentFeeBody');body.innerHTML='';agentBody.innerHTML='';state.fees.forEach((f,i)=>{const tr=document.createElement('tr');if(f.payer==='agent')tr.className='agent-row';tr.innerHTML=`
  <td data-label="Item"><input aria-label="Fee item" data-i="${i}" data-k="name" value="${esc(f.name)}"></td>
  <td data-label="Paid by"><select aria-label="Paid by" data-i="${i}" data-k="payer"><option value="seller" ${f.payer==='seller'?'selected':''}>Seller</option><option value="agent" ${f.payer==='agent'?'selected':''}>Listing Agent</option></select></td>
  <td data-label="Calculation"><select aria-label="Calculation type" data-i="${i}" data-k="mode"><option value="fixed" ${f.mode==='fixed'?'selected':''}>Fixed $</option><option value="percent" ${f.mode==='percent'?'selected':''}>Percent</option></select></td>
  <td data-label="Value" class="num"><input aria-label="Fee value" type="number" min="0" step="${f.mode==='percent'?'.01':'1'}" data-i="${i}" data-k="value" value="${n(f.value)}"></td>
  <td data-label="Amount" class="num calculated">${money.format(amount(f))}</td>
- <td class="remove-cell"><button class="danger" aria-label="Remove ${esc(f.name)}" data-remove="${i}">×</button></td>`;body.appendChild(tr)});$('emptyFees').hidden=state.fees.length>0}
+ <td class="remove-cell"><button class="danger" aria-label="Remove ${esc(f.name)}" data-remove="${i}">×</button></td>`;(f.payer==='agent'?agentBody:body).appendChild(tr)});$('emptyFees').hidden=state.fees.every(f=>f.payer!=='seller');$('emptyAgentFees').hidden=state.fees.every(f=>f.payer!=='agent')}
 function calculate(){state.salePrice=n($('salePrice').value);state.mortgage=n($('mortgage').value);state.otherLiens=n($('otherLiens').value);state.address=$('address').value;const costs=state.fees.filter(f=>f.payer==='seller').reduce((sum,f)=>sum+amount(f),0),before=state.salePrice-costs,cash=before-state.mortgage-state.otherLiens;$('salePriceCard').textContent=money.format(state.salePrice);$('costCard').textContent=money.format(costs);$('cashCard').textContent=money.format(cash);$('sellerCosts').textContent=money.format(costs);$('beforeDebt').textContent=money.format(before);$('cashTotal').textContent=money.format(cash);renderFees();save()}
 function hydrate(){ $('address').value=state.address;$('salePrice').value=state.salePrice;$('mortgage').value=state.mortgage;$('otherLiens').value=state.otherLiens;calculate() }
-$('feeBody').addEventListener('change',e=>{const el=e.target,i=Number(el.dataset.i),k=el.dataset.k;if(!Number.isInteger(i)||!k)return;state.fees[i][k]=k==='value'?n(el.value):el.value;calculate()});
-$('feeBody').addEventListener('click',e=>{const i=e.target.dataset.remove;if(i===undefined)return;state.fees.splice(Number(i),1);calculate()});
+function bindFeeTable(id){$(id).addEventListener('change',e=>{const el=e.target,i=Number(el.dataset.i),k=el.dataset.k;if(!Number.isInteger(i)||!k)return;state.fees[i][k]=k==='value'?n(el.value):el.value;calculate()});$(id).addEventListener('click',e=>{const i=e.target.dataset.remove;if(i===undefined)return;state.fees.splice(Number(i),1);calculate()})}
+bindFeeTable('feeBody');bindFeeTable('agentFeeBody');
 ['address','salePrice','mortgage','otherLiens'].forEach(id=>$(id).addEventListener('change',calculate));
 $('addFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other fee',payer:'seller',mode:'fixed',value:0});calculate();const rows=$('feeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
+$('addAgentFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other agent-covered item',payer:'agent',mode:'fixed',value:0});calculate();const rows=$('agentFeeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
 $('resetBtn').addEventListener('click',()=>{if(confirm('Reset all fields to the example values?')){state=structuredClone(defaults);hydrate()}});
 $('printBtn').addEventListener('click',()=>window.print());
 hydrate();

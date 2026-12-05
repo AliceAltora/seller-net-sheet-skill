@@ -12,6 +12,7 @@ Create a clear, client-ready estimate that a real-estate agent can review with a
 - Default to Excel when the user wants an editable calculation or has not chosen a format. Use the `spreadsheets:Spreadsheets` skill.
 - Use a printable responsive HTML page when the user asks for a webpage or easy browser sharing. When the user wants to adjust the estimate in the webpage, make it an interactive calculator: sale price, address, debt payoff, and every fee must be editable; users must be able to add or remove fee rows, choose a fixed amount or percentage, identify whether the seller or listing agent pays, see totals recalculate immediately, and print or save the result as PDF. Preserve changes in browser storage when appropriate. Use the `sites:sites-building` skill when available; do not publish unless requested.
 - Reuse [assets/Seller_Net_Sheet_Calculator.html](assets/Seller_Net_Sheet_Calculator.html) as the starting point for an editable standalone webpage, then replace its fictional sample values with the property-specific assumptions.
+- In interactive webpages, keep seller-paid deductions and Listing Agent-covered services in separate sections. Never place photography or another agent-covered service inside the seller-cost table, even when the arithmetic excludes it.
 - Use PDF when the user explicitly wants a fixed document. Use the `pdf:pdf` skill.
 - When the user asks for both editing and presentation, make Excel the calculation source and derive the PDF or webpage from the same inputs and results.
 
