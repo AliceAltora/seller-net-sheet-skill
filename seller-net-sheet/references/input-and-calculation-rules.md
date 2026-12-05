@@ -13,8 +13,9 @@
 ### Sale assumptions
 
 - Estimated or accepted sale price
-- Seller-paid commission or listing-side compensation, as amount or percentage
-- Buyer-broker compensation paid by seller, only when explicitly applicable
+- Listing-agent commission, as an amount or percentage. When the user does not provide a rate, use an editable default of 2.5%.
+- Buyer-agent or buyer-broker compensation paid by the seller, as an amount or percentage. When the user does not provide a rate, use an editable default of 2.5%.
+- Treat both 2.5% commission figures as planning assumptions, not mandatory or legally fixed rates. A user-provided amount, listing agreement, purchase contract, or other transaction-specific instruction always overrides the defaults.
 - Seller concessions or closing-cost credits
 
 ### Closing and preparation costs

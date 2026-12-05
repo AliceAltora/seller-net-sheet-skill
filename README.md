@@ -12,6 +12,7 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 - 按具体 Title Company、policy 类型和售价档位查询 title 与 escrow 费用。
 - 区分基础 County Documentary Transfer Tax 与额外 City Transfer Tax；没有城市税时不显示该项目。
 - 计算 listing commission、seller-paid buyer-broker compensation、检查、NHD、清洁、staging、home warranty 等费用。
+- 未提供佣金时，默认按 Listing Agent 2.5% 和 Buyer Agent 2.5% 估算；两项都可以调整，合同或用户输入优先。
 - 根据房屋类型和面积保守估算 home warranty 与 cleaning。
 - 将 Listing Agent 支付的项目单独显示，但不从卖方净收益中扣除。
 - 加入 mortgage、HELOC 或其他 lien payoff 后计算预计实际到手金额。
@@ -41,11 +42,11 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 
 ## 使用示例
 
-只提供房屋地址：
+只提供房屋地址（以下为虚拟示例）：
 
 ```text
 使用 $seller-net-sheet，帮我计算：
-896 Meditation Pl, Milpitas, CA 95035
+123 Example Ave, Sample City, CA 90000
 ```
 
 指定售价：
