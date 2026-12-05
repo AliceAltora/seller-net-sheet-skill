@@ -67,6 +67,8 @@ For the current First American California residential schedule, a `$1,200,000` E
 
 For First American California Region 3 (Alameda, Contra Costa, Marin, San Francisco, San Mateo, and Santa Clara Counties), the published 2026 residential resale guide may be used for an automatic estimate without an IgniteRE account. Calculate the Standard Owner's Basic Rate from the official tiered schedule, rounding each `$10,000 or portion` step upward and then rounding the result upward to the next dollar. Estimate the EAGLE Owner's Policy at `110%` of that rounded Standard Basic Rate, again rounding upward. Use the published residential sale escrow brackets rather than a percentage; the Region 3 basic escrow fee is `$2,500` above `$2,000,000`. Label these amounts `Estimate`, preserve the effective dates, and let an actual quote override them.
 
+The calculator must apply the locality rules rather than treating these fees as statewide seller charges. Under the customary allocation profile currently used by the calculator, Santa Clara County assigns the sale escrow fee and owner's title policy to the seller; Alameda, Contra Costa, Marin, San Francisco, and San Mateo Counties assign those two items to the buyer, so their seller deduction is `$0`. County documentary transfer tax remains a seller item except where a consolidated city/county schedule applies, such as San Francisco. Add a separate city transfer-tax row only for a city explicitly present in the maintained city-tax table; calculate the correct price tier and only the seller's customary share. Omit the row for unlisted cities, including Los Altos. The signed purchase contract and a current official quote always override customary allocation.
+
 ### Debt and liens
 
 - First mortgage payoff
