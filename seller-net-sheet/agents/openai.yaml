@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seller Net Sheet"
+  short_description: "Create seller-facing net proceeds estimates and reports"
+  default_prompt: "Create a seller-facing net proceeds estimate from the supplied property, sale price, debt payoff, and transaction costs."
