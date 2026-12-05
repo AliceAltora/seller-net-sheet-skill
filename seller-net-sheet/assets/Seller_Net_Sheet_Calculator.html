@@ -16,7 +16,7 @@
 <main class="app">
   <div class="toolbar">
     <div><h1>Seller Net Sheet Calculator</h1><span class="save-state" id="saveState">Changes save automatically on this device</span></div>
-    <div class="actions"><button id="resetBtn">Reset example</button><button id="printBtn" class="primary">Print / Save PDF</button></div>
+    <div class="actions"><button id="resetBtn">Reset example</button><button id="calculateBtn" class="primary">Calculate</button><button id="printBtn">Print / Save PDF</button></div>
   </div>
   <article class="sheet">
     <header class="top">
@@ -26,7 +26,7 @@
         <div class="field"><label for="salePrice">Estimated sale price</label><input id="salePrice" type="number" min="0" step="1000" value="2000000"></div>
       </div>
     </header>
-    <div class="context-warning" id="contextWarning" hidden><div><strong>Property-based fees need review</strong><span>The address or sale price changed. Refresh escrow, title policy, transfer-tax, and local payer assumptions before relying on the total.</span></div><button id="reviewFeesBtn">Mark property fees reviewed</button></div>
+    <div class="context-warning" id="contextWarning" hidden><div><strong>Property-based fees need review</strong><span>The address or sale price changed. Review escrow, title policy, transfer-tax, and local payer assumptions, then calculate with the current fees.</span></div><button id="reviewFeesBtn">Calculate with current fees</button></div>
     <section class="cards">
       <div class="card"><div class="label">Estimated sale price</div><div class="value" id="salePriceCard">$2,000,000</div></div>
       <div class="card"><div class="label">Seller costs</div><div class="value" id="costCard">$0</div></div>
@@ -97,7 +97,9 @@ bindFeeTable('feeBody');bindFeeTable('agentFeeBody');
 ['address','salePrice','mortgage','otherLiens'].forEach(id=>$(id).addEventListener('change',calculate));
 $('addFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other fee',payer:'seller',mode:'fixed',value:0});calculate();const rows=$('feeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
 $('addAgentFeeBtn').addEventListener('click',()=>{state.fees.push({name:'Other agent-covered item',payer:'agent',mode:'fixed',value:0});calculate();const rows=$('agentFeeBody').querySelectorAll('tr');rows[rows.length-1]?.querySelector('input')?.focus()});
-$('reviewFeesBtn').addEventListener('click',()=>{state.feeProfile={...(state.feeProfile||{}),address:$('address').value,salePrice:n($('salePrice').value),source:'Fees manually reviewed in calculator',reviewedOn:new Date().toISOString().slice(0,10)};calculate()});
+function calculateWithCurrentFees(){state.feeProfile={...(state.feeProfile||{}),address:$('address').value,salePrice:n($('salePrice').value),source:'Fees manually reviewed in calculator',reviewedOn:new Date().toISOString().slice(0,10)};calculate()}
+$('reviewFeesBtn').addEventListener('click',calculateWithCurrentFees);
+$('calculateBtn').addEventListener('click',calculateWithCurrentFees);
 $('resetBtn').addEventListener('click',()=>{if(confirm('Reset all fields to the example values?')){state=structuredClone(defaults);hydrate()}});
 $('printBtn').addEventListener('click',()=>window.print());
 hydrate();
