@@ -17,6 +17,7 @@ The skill creates seller-facing real-estate net proceeds estimates as editable E
 - 将 Listing Agent 支付的项目单独显示，但不从卖方净收益中扣除。
 - 加入 mortgage、HELOC 或其他 lien payoff 后计算预计实际到手金额。
 - 可生成交互式网页计算器：直接修改售价和费用、增加或删除项目、切换固定金额/百分比与付款方，并实时更新净收益。
+- 网页会把 title、escrow、transfer tax 等地区性费用绑定到生成时的房产与售价；地址或售价改变后会要求重新核对，避免沿用旧房产费用。
 - 在资料完整时估算 gain/loss，并与 cash proceeds 分开显示。
 - 自动生成 Excel、网页和 PDF；修改售价或费用后同步重新计算三种格式。
 
